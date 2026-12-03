@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Chat — Lost &amp; Found Desk{% endblock %}
+{% block content %}
+
+{% set thumb_path = (found_item.get('image_path') if found_item else None) or (lost_item.get('image_path') if lost_item else None) %}
+
+<div class="chat-wrap">
+  <div class="chat-head">
+    <div class="chat-head-left">
+      {% if thumb_path %}
+        <img
+          class="chat-thumb"
+          src="{{ url_for('static', filename=thumb_path) }}"
+          alt="{{ item_name }}"
+          data-lightbox-src="{{ url_for('static', filename=thumb_path) }}"
+          data-lightbox-title="{{ item_name }}"
+          style="cursor:zoom-in;"
+        >
+      {% else %}
+        <div class="chat-thumb">💬</div>
+      {% endif %}
+      <div>
+        <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;">
+          <span class="ff-mono" style="font-size:.7rem;font-weight:700;color:var(--matched);">#LT{{ lost_id }} ↔ #FT{{ found_id }}</span>
+          <span class="live-pill dark" style="margin:0;padding:.12rem .5rem;font-size:.65rem;"><span class="live-dot"></span> Live Sync</span>
+        </div>
+        <h2 class="ff-display" style="margin:.15rem 0 0;font-size:1.15rem;">{{ other_name }}</h2>
+        <div style="font-size:.77rem;color:var(--slate);">{{ item_name }}{% if lost_item %} · {{ lost_item.location }}{% endif %}</div>
+      </div>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('my_items') }}">&larr; My Tickets</a>
+  </div>
+
+  <div id="chat-messages" class="chat-messages" data-lost="{{ lost_id }}" data-found="{{ found_id }}">
+    {% for m in messages %}
+      <div class="chat-bubble-row {{ 'mine' if m.sender_id == session.get('user_id') else '' }}">
+        <div class="chat-bubble">{{ m.message }}</div>
+        <div class="chat-time">{{ m.sent_at.strftime('%H:%M') if m.sent_at else '' }}</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="chat-quick-replies">
+    <button type="button" class="quick-chip" data-reply="Hi! Where on campus would be safe to meet for the handover?">📍 Suggest meeting spot</button>
+    <button type="button" class="quick-chip" data-reply="I am available today afternoon. Does that work for you?">🕒 Available today</button>
+    <button type="button" class="quick-chip" data-reply="Can you share one identifying detail so we can verify ownership?">🔐 Verify detail</button>
+    <button type="button" class="quick-chip" data-reply="Thank you so much for helping recover this!">🙏 Thank you</button>
+  </div>
+
+  <form id="chat-form" class="chat-input-row">
+    <input type="text" id="chat-text" placeholder="Write a message…" autocomplete="off" required>
+    <button type="submit" class="btn btn-primary">Send</button>
+  </form>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

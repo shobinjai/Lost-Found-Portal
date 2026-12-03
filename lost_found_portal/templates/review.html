@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Leave a review — Lost &amp; Found Desk{% endblock %}
+{% block content %}
+
+<div class="form-wrap narrow">
+  <div class="section-head">
+    <div>
+      <span class="kind-pill {{ kind }}" style="margin-bottom:.4rem;display:inline-block;">
+        #{{ 'LT' if kind == 'lost' else 'FT' }}{{ item.lost_id or item.found_id }}
+      </span>
+      <h1 class="ff-display" style="margin:0;font-size:1.7rem;">Leave a review</h1>
+      <p class="muted">{{ item.item_name }} — share how the recovery went.</p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('my_items') }}">&larr; Back</a>
+  </div>
+
+  <form method="POST" class="card form-card">
+    <div class="field">
+      <label>Rating</label>
+      <div class="star-picker">
+        {% for n in range(5, 0, -1) %}
+          <label class="star-option" title="{{ n }} star{{ 's' if n > 1 else '' }}">
+            <input type="radio" name="rating" value="{{ n }}" {{ 'checked' if n == 5 }}>
+            <span>★</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="field">
+      <label for="review-comment">Comment (optional)</label>
+      <textarea id="review-comment" name="comment" rows="4" placeholder="How smooth was the handover?"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block btn-lg">Post Review</button>
+  </form>
+</div>
+
+{% endblock %}

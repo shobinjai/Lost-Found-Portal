@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% from "partials/item_card.html" import item_card %}
+{% block title %}Dashboard — Lost &amp; Found Desk{% endblock %}
+{% block content %}
+
+<!-- Hero Banner -->
+<section class="hero-banner">
+  <div class="hero-body">
+    <span class="live-pill"><span class="live-dot"></span> Live Recovery Hub</span>
+    <h1>Hello, {{ session.get('name') }}.<br>Find or return an item in minutes.</h1>
+    <p>Snap a live photo with your camera or upload an image — our matching engine compares category, location, date, and keywords automatically.</p>
+    <div class="btn-row">
+      <a class="btn btn-accent btn-lg" href="{{ url_for('report_lost') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        I Lost Something
+      </a>
+      <a class="btn btn-soft-light btn-lg" href="{{ url_for('report_found') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        I Found Something
+      </a>
+    </div>
+  </div>
+  <div class="hero-media">
+    <img src="{{ url_for('static', filename='images/hero-desk.jpg') }}" alt="Commonly lost and recovered everyday belongings on a sunlit desk">
+  </div>
+</section>
+
+{% if pending_matches and pending_matches > 0 %}
+<div class="match-callout">
+  <div class="match-callout-text">
+    <span class="live-pill dark" style="margin:0;"><span class="live-dot"></span> Match Alert</span>
+    <span><strong>{{ pending_matches }}</strong> of your lost item ticket{{ 's have' if pending_matches > 1 else ' has' }} potential found matches waiting for review!</span>
+  </div>
+  <a class="btn btn-primary btn-sm" href="{{ url_for('matches') }}">Review Matches &rarr;</a>
+</div>
+{% endif %}
+
+<!-- Live Stats -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div>
+      <div class="stat-value" id="stat-lost" style="color:var(--lost)">{{ stats.lost }}</div>
+      <div class="stat-label">Lost Reports</div>
+    </div>
+    <span class="stat-icon lost">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    </span>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-value" id="stat-found" style="color:var(--found)">{{ stats.found }}</div>
+      <div class="stat-label">Found Reports</div>
+    </div>
+    <span class="stat-icon found">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    </span>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-value" id="stat-matched" style="color:var(--matched)">{{ stats.matched }}</div>
+      <div class="stat-label">Active Matches</div>
+    </div>
+    <span class="stat-icon matched">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.17-2.83L3 3"/><path d="m15 9 6-6"/></svg>
+    </span>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-value" id="stat-returned" style="color:var(--returned)">{{ stats.returned }}</div>
+      <div class="stat-label">Items Returned</div>
+    </div>
+    <span class="stat-icon returned">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    </span>
+  </div>
+</div>
+
+<!-- Visual How-It-Works Guide -->
+<section class="guide-banner">
+  <img class="guide-photo" src="{{ url_for('static', filename='images/community-return.jpg') }}" alt="Friendly community item handover">
+  <div class="guide-content">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
+      <h2 class="ff-display" style="margin:0;font-size:1.25rem;">How recovery works</h2>
+      <span class="badge">{{ stats.recovery_rate }}% recovery rate</span>
+    </div>
+    <div class="steps-inline">
+      <div class="step-box">
+        <span class="step-num">1</span>
+        <strong>Capture or Upload</strong>
+        <span>Add a live camera snapshot or photo with location &amp; details.</span>
+      </div>
+      <div class="step-box">
+        <span class="step-num">2</span>
+        <strong>Smart Auto-Match</strong>
+        <span>Lost ticket holders review private matched found reports.</span>
+      </div>
+      <div class="step-box">
+        <span class="step-num">3</span>
+        <strong>Chat &amp; Handover</strong>
+        <span>Message securely in-app and mark the item returned.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Your Recent Tickets -->
+<div class="section-head">
+  <div>
+    <h2>Your recent tickets</h2>
+    <p class="muted" style="font-size:.83rem;">Track status updates and open photos at full size.</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('my_items') }}">View all tickets</a>
+    <a class="btn btn-accent btn-sm" href="{{ url_for('report_lost') }}">+ Lost</a>
+    <a class="btn btn-found btn-sm" href="{{ url_for('report_found') }}">+ Found</a>
+  </div>
+</div>
+
+{% set combined = my_lost + my_found %}
+{% if not combined %}
+  <div class="empty-state" style="margin-bottom:2rem;">
+    <div class="empty-icon">🎟️</div>
+    <h3>No tickets reported yet</h3>
+    <p>Report an item you've lost or found with a photo to start the recovery process.</p>
+    <div class="btn-row" style="justify-content:center;margin-top:1rem;">
+      <a class="btn btn-accent btn-sm" href="{{ url_for('report_lost') }}">Report Lost Item</a>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('report_found') }}">Report Found Item</a>
+    </div>
+  </div>
+{% else %}
+  <div class="grid-2" style="margin-bottom:2.25rem;">
+    {% for item in my_lost %}{{ item_card(item, 'lost') }}{% endfor %}
+    {% for item in my_found %}{{ item_card(item, 'found') }}{% endfor %}
+  </div>
+{% endif %}
+
+<!-- Live Community Feed -->
+<div class="section-head">
+  <div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;">
+    <h2>Live community feed</h2>
+    <span class="live-pill dark" style="margin:0;"><span class="live-dot"></span> Live</span>
+  </div>
+  <div class="live-meta">
+    <span id="live-updated-at">Live sync enabled</span>
+    <button type="button" class="btn btn-ghost btn-sm" id="live-refresh-btn">↻ Refresh</button>
+  </div>
+</div>
+
+<div class="grid-3" id="live-feed-grid" style="margin-bottom:2.25rem;">
+  {% set feed_items = (recent_lost_alerts + recent_returned)[:6] %}
+  {% if not feed_items %}
+    <div class="empty-state" style="grid-column:1/-1;">
+      <div class="empty-icon">📡</div>
+      <h3>Waiting for live activity</h3>
+      <p>New community lost alerts and successful returns will stream here automatically.</p>
+    </div>
+  {% else %}
+    {% for item in feed_items %}
+      {{ item_card(item, 'lost', compact=True) }}
+    {% endfor %}
+  {% endif %}
+</div>
+
+<!-- Category Spotlight -->
+{% set cat_icons = {
+  'Electronics': '📱',
+  'Bags & Wallets': '🎒',
+  'ID & Documents': '🪪',
+  'Keys': '🔑',
+  'Jewelry': '💍',
+  'Apparels': '🧥',
+  'Books': '📚',
+  'Other': '📦'
+} %}
+<div class="section-head">
+  <div>
+    <h2>Browse active categories</h2>
+    <p class="muted" style="font-size:.83rem;">See where items are being reported right now across campus.</p>
+  </div>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('matches') }}">Find Matches</a>
+</div>
+
+<div class="cat-spotlight" style="margin-bottom:0;">
+  {% for c in categories %}
+    {% set count = category_counts.get(c, 0) if category_counts else 0 %}
+    <a class="spotlight-tile" href="{{ url_for('report_found') }}">
+      <span class="spotlight-icon">{{ cat_icons.get(c, '📦') }}</span>
+      <div>
+        <div class="spotlight-name">{{ c }}</div>
+        <div class="spotlight-count">{{ count }} open alert{{ 's' if count != 1 else '' }}</div>
+      </div>
+    </a>
+  {% endfor %}
+</div>
+
+{% endblock %}

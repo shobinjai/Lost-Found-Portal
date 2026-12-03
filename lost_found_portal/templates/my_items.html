@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "partials/item_card.html" import item_card %}
+{% block title %}My Tickets — Lost &amp; Found Desk{% endblock %}
+{% block content %}
+
+<div class="section-head">
+  <div>
+    <h1 class="ff-display" style="margin:0;font-size:1.75rem;">My tickets</h1>
+    <p class="muted">Track your lost and found reports, chat on matches, or mark items returned.</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-accent btn-sm" href="{{ url_for('report_lost') }}">+ Report Lost</a>
+    <a class="btn btn-found btn-sm" href="{{ url_for('report_found') }}">+ Report Found</a>
+  </div>
+</div>
+
+{% if not lost and not found %}
+  <div class="empty-state">
+    <div class="empty-icon">🎟️</div>
+    <h3>Nothing reported yet</h3>
+    <p>Tickets you create will appear here with photos and live status progress.</p>
+    <div class="btn-row" style="justify-content:center;margin-top:1rem;">
+      <a class="btn btn-accent btn-sm" href="{{ url_for('report_lost') }}">Report Lost Item</a>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('report_found') }}">Report Found Item</a>
+    </div>
+  </div>
+{% else %}
+  <div class="filter-bar" data-filter-bar>
+    <div class="filter-chips">
+      <button type="button" class="filter-chip active" data-filter-value="all">All ({{ lost|length + found|length }})</button>
+      <button type="button" class="filter-chip" data-filter-value="lost">Lost ({{ lost|length }})</button>
+      <button type="button" class="filter-chip" data-filter-value="found">Found ({{ found|length }})</button>
+      <button type="button" class="filter-chip" data-filter-value="matched">Matched</button>
+      <button type="button" class="filter-chip" data-filter-value="returned">Returned</button>
+    </div>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" data-filter-search placeholder="Search item, location, category…">
+    </div>
+  </div>
+
+  <div class="grid-2">
+    {% for item in lost %}
+      <div class="ticket-wrap" data-filter-item data-kind="lost" data-status="{{ item.status|lower }}" data-search-text="{{ item.item_name }} {{ item.category }} {{ item.location }} {{ item.description }} #LT{{ item.lost_id }}">
+        {{ item_card(item, 'lost') }}
+        <div class="ticket-actions">
+          {% if item.status == 'Lost' %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('matches') }}">🔎 Check Matches</a>
+          {% endif %}
+          {% if item.status == 'Matched' %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('chat_view', lost_id=item.lost_id, found_id=item.matched_found_id) }}">💬 Open Chat</a>
+            <form method="POST" action="{{ url_for('mark_returned', kind='lost', item_id=item.lost_id) }}" onsubmit="return confirm('Confirm that you have received your item back?');">
+              <button type="submit" class="btn btn-success btn-sm">✓ Mark Returned</button>
+            </form>
+          {% endif %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('complaint', kind='lost', item_id=item.lost_id) }}">⚑ Complaint</a>
+        </div>
+      </div>
+    {% endfor %}
+
+    {% for item in found %}
+      <div class="ticket-wrap" data-filter-item data-kind="found" data-status="{{ item.status|lower }}" data-search-text="{{ item.item_name }} {{ item.category }} {{ item.location }} {{ item.description }} #FT{{ item.found_id }}">
+        {{ item_card(item, 'found') }}
+        <div class="ticket-actions">
+          {% if item.status == 'Matched' %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('chat_view', lost_id=item.matched_lost_id, found_id=item.found_id) }}">💬 Open Chat</a>
+            <form method="POST" action="{{ url_for('mark_returned', kind='found', item_id=item.found_id) }}" onsubmit="return confirm('Confirm that this item has been handed back to its owner?');">
+              <button type="submit" class="btn btn-success btn-sm">✓ Mark Returned</button>
+            </form>
+          {% endif %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('complaint', kind='found', item_id=item.found_id) }}">⚑ Complaint</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div id="filter-empty-state" class="empty-state" style="display:none;margin-top:1rem;">
+    <div class="empty-icon">🔍</div>
+    <h3>No matching tickets</h3>
+    <p>Try clearing your search query or switching filter tabs.</p>
+  </div>
+{% endif %}
+
+{% endblock %}

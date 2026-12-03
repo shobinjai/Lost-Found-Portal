@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}My Profile — Lost &amp; Found Desk{% endblock %}
+{% block content %}
+
+<div class="profile-shell">
+  <section class="card profile-hero-card">
+    <div class="profile-cover"></div>
+    <div class="profile-hero-body">
+      <div class="profile-avatar-lg">{{ (user.name or 'U')[0] }}</div>
+      <div class="profile-identity">
+        <div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;">
+          <h1 class="ff-display" style="margin:0;font-size:1.75rem;">{{ user.name }}</h1>
+          <span class="badge badge-resolved">{{ user.get('status') or 'Active' }}</span>
+        </div>
+        <div class="profile-meta-row">
+          <span>✉ {{ user.email }}</span>
+          {% if user.phone %}<span>📞 {{ user.phone }}</span>{% endif %}
+          {% if user.address %}<span>📍 {{ user.address }}</span>{% endif %}
+          {% if user.created_at %}<span>🗓 Member since {{ user.created_at.strftime('%d %b %Y') }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('my_items') }}">My Tickets</a>
+        <a class="btn btn-accent btn-sm" href="{{ url_for('matches') }}">View Matches</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div>
+        <div class="stat-value" style="color:var(--lost)">{{ user_stats.lost }}</div>
+        <div class="stat-label">My Lost Reports</div>
+      </div>
+      <span class="stat-icon lost">🔎</span>
+    </div>
+    <div class="stat-card">
+      <div>
+        <div class="stat-value" style="color:var(--found)">{{ user_stats.found }}</div>
+        <div class="stat-label">My Found Reports</div>
+      </div>
+      <span class="stat-icon found">📦</span>
+    </div>
+    <div class="stat-card">
+      <div>
+        <div class="stat-value" style="color:var(--matched)">{{ user_stats.matched }}</div>
+        <div class="stat-label">Active Matches</div>
+      </div>
+      <span class="stat-icon matched">🤝</span>
+    </div>
+    <div class="stat-card">
+      <div>
+        <div class="stat-value" style="color:var(--returned)">{{ user_stats.returned }}</div>
+        <div class="stat-label">Items Returned</div>
+      </div>
+      <span class="stat-icon returned">✓</span>
+    </div>
+  </div>
+
+  <div class="card form-card" style="margin-top:0;">
+    <h2 class="ff-display" style="margin:0 0 .35rem;font-size:1.3rem;">Edit profile &amp; contact details</h2>
+    <p class="muted" style="margin-bottom:1.25rem;">Keep your contact info up to date for safe item handovers.</p>
+
+    <form method="POST">
+      <div class="field-row">
+        <div class="field">
+          <label for="prof-name">Full name</label>
+          <input id="prof-name" type="text" name="name" value="{{ user.name }}" required>
+        </div>
+        <div class="field">
+          <label for="prof-email">Email address</label>
+          <input id="prof-email" type="email" value="{{ user.email }}" disabled>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="prof-phone">Mobile number</label>
+          <input id="prof-phone" type="text" name="phone" value="{{ user.phone or '' }}" placeholder="98765 43210">
+        </div>
+        <div class="field">
+          <label for="prof-address">Campus / Residential address</label>
+          <input id="prof-address" type="text" name="address" value="{{ user.address or '' }}" placeholder="Hostel block / department">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="prof-new-pw">New password (optional)</label>
+          <input id="prof-new-pw" type="password" name="new_password" placeholder="Leave blank to keep current">
+        </div>
+        <div class="field">
+          <label for="prof-confirm-pw">Confirm new password</label>
+          <input id="prof-confirm-pw" type="password" name="confirm_password" placeholder="Repeat new password">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg">Save Profile Changes</button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

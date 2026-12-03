@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block title %}Admin Desk — Lost &amp; Found Desk{% endblock %}
+{% block content %}
+
+<div class="section-head">
+  <div>
+    <h1 class="ff-display" style="margin:0;font-size:1.75rem;">Administrator Desk</h1>
+    <p class="muted">Manage registered users, review complaints, and verify item handovers.</p>
+  </div>
+  <span class="live-pill dark" style="margin:0;"><span class="live-dot"></span> Admin Console</span>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div>
+      <div class="stat-value">{{ stats.total_users }}</div>
+      <div class="stat-label">Registered Users</div>
+    </div>
+    <span class="stat-icon users">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </span>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-value" style="color:var(--lost)">{{ stats.lost }}</div>
+      <div class="stat-label">Lost Reports</div>
+    </div>
+    <span class="stat-icon lost">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    </span>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-value" style="color:var(--found)">{{ stats.found }}</div>
+      <div class="stat-label">Found Reports</div>
+    </div>
+    <span class="stat-icon found">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    </span>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-value" style="color:var(--returned)">{{ stats.returned }}</div>
+      <div class="stat-label">Returned</div>
+    </div>
+    <span class="stat-icon returned">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    </span>
+  </div>
+</div>
+
+<!-- User Management -->
+<div class="section-head">
+  <div>
+    <h2>User management ({{ users|length }})</h2>
+    <p class="muted" style="font-size:.83rem;">Create accounts, edit details, suspend access, or remove users.</p>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('add-user-drawer').classList.toggle('open');">+ Add User</button>
+</div>
+
+<div id="add-user-drawer" class="card inline-drawer">
+  <h3 class="ff-display" style="margin:0 0 .9rem;font-size:1.08rem;">Create a new user account</h3>
+  <form method="POST" action="{{ url_for('admin_create_user') }}">
+    <div class="field-row">
+      <div class="field">
+        <label>Full name</label>
+        <input type="text" name="name" required placeholder="Full name">
+      </div>
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" name="email" required placeholder="user@campus.edu">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Phone</label>
+        <input type="text" name="phone" placeholder="Mobile number">
+      </div>
+      <div class="field">
+        <label>Address</label>
+        <input type="text" name="address" placeholder="Hostel / department">
+      </div>
+    </div>
+    <div class="field">
+      <label>Initial password</label>
+      <input type="password" name="password" required placeholder="Set temporary password">
+    </div>
+    <div class="btn-row">
+      <button type="submit" class="btn btn-accent btn-sm">Create User</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('add-user-drawer').classList.remove('open');">Cancel</button>
+    </div>
+  </form>
+</div>
+
+{% if not users %}
+  <div class="empty-state" style="margin-bottom:2rem;">
+    <div class="empty-icon">👥</div>
+    <h3>No registered users yet</h3>
+    <p>Users who register or accounts you add here will appear for management.</p>
+  </div>
+{% else %}
+  <div class="filter-bar" data-filter-bar>
+    <div class="filter-chips">
+      <button type="button" class="filter-chip active" data-filter-value="all">All ({{ users|length }})</button>
+      <button type="button" class="filter-chip" data-filter-value="active">Active</button>
+      <button type="button" class="filter-chip" data-filter-value="suspended">Suspended</button>
+    </div>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" data-filter-search placeholder="Search user by name, email…">
+    </div>
+  </div>
+
+  <div class="list-stack">
+    {% for u in users %}
+      <div class="list-row user-manage-row" data-filter-item data-status="{{ u.status|lower }}" data-search-text="{{ u.name }} {{ u.email }} {{ u.phone or '' }} {{ u.address or '' }}">
+        <div style="flex:1;min-width:240px;">
+          <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;">
+            <span class="user-avatar" style="background:var(--ink);">{{ u.name[0] }}</span>
+            <span class="list-title">{{ u.name }}</span>
+            <span class="badge {{ 'badge-resolved' if u.status == 'Active' else 'badge-suspended' }}">{{ u.status }}</span>
+            <span class="ff-mono" style="font-size:.72rem;color:var(--slate);">#U{{ u.user_id }}</span>
+          </div>
+          <div class="list-meta" style="margin-top:.4rem;">
+            ✉ {{ u.email }}
+            {% if u.phone %} · 📞 {{ u.phone }}{% endif %}
+            {% if u.address %} · 📍 {{ u.address }}{% endif %}
+          </div>
+          <div class="list-meta">
+            Tickets: <strong>{{ u.lost_count }}</strong> lost · <strong>{{ u.found_count }}</strong> found
+          </div>
+
+          <form method="POST" action="{{ url_for('admin_edit_user', user_id=u.user_id) }}" id="edit-user-{{ u.user_id }}" class="inline-edit-form">
+            <div class="field-row">
+              <input type="text" name="name" value="{{ u.name }}" required placeholder="Name">
+              <input type="text" name="phone" value="{{ u.phone or '' }}" placeholder="Phone">
+            </div>
+            <div class="field-row" style="margin-top:.45rem;">
+              <input type="text" name="address" value="{{ u.address or '' }}" placeholder="Address">
+              <input type="password" name="password" placeholder="New password (leave blank to keep)">
+            </div>
+            <div class="btn-row" style="margin-top:.5rem;">
+              <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('edit-user-{{ u.user_id }}').classList.remove('open');">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('edit-user-{{ u.user_id }}').classList.toggle('open');">✎ Edit</button>
+          <form method="POST" action="{{ url_for('admin_toggle_user', user_id=u.user_id) }}">
+            <button type="submit" class="btn btn-ghost btn-sm">
+              {{ '⏸ Suspend' if u.status == 'Active' else '▶ Activate' }}
+            </button>
+          </form>
+          <form method="POST" action="{{ url_for('admin_delete_user', user_id=u.user_id) }}" onsubmit="return confirm('Delete user {{ u.name }} and all their tickets?');">
+            <button type="submit" class="btn btn-accent btn-sm">🗑 Delete</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<!-- Complaints -->
+<div class="section-head" style="margin-top:2rem;">
+  <h2>Complaints ({{ complaints|selectattr('status','equalto','Pending')|list|length }} pending)</h2>
+</div>
+
+{% if not complaints %}
+  <div class="empty-state" style="margin-bottom:2rem;">
+    <div class="empty-icon">🗂️</div>
+    <h3>No complaints filed</h3>
+    <p>Disputes and false-claim reports will appear here for review.</p>
+  </div>
+{% else %}
+  <div class="list-stack">
+    {% for c in complaints %}
+      <div class="list-row">
+        <div>
+          <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;">
+            <span class="list-title">{{ c.item_name }} · #{{ c.complaint_id }}</span>
+            <span class="badge {{ 'badge-resolved' if c.status == 'Resolved' else 'badge-pending' }}">{{ c.status }}</span>
+          </div>
+          <div class="list-sub">{{ c.description }}</div>
+          <div class="list-meta">Filed by {{ c.user_name }}</div>
+        </div>
+        {% if c.status == 'Pending' %}
+          <form method="POST" action="{{ url_for('resolve_complaint', complaint_id=c.complaint_id) }}">
+            <button type="submit" class="btn btn-success btn-sm">✓ Mark Resolved</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<!-- Handover Verification -->
+<div class="section-head" style="margin-top:2rem;">
+  <h2>Matched items awaiting handover</h2>
+  <span class="badge">{{ awaiting|length }} awaiting</span>
+</div>
+
+{% if not awaiting %}
+  <div class="empty-state">
+    <div class="empty-icon">🤝</div>
+    <h3>Nothing awaiting handover</h3>
+    <p>Confirmed matches that still need a return sign-off show up here.</p>
+  </div>
+{% else %}
+  <div class="list-stack">
+    {% for a in awaiting %}
+      <div class="list-row">
+        <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+          <div class="handover-thumbs">
+            {% if a.lost_image %}
+              <img class="handover-thumb" src="{{ url_for('static', filename=a.lost_image) }}" alt="{{ a.item_name }}" data-lightbox-src="{{ url_for('static', filename=a.lost_image) }}" data-lightbox-title="Lost: {{ a.item_name }}" style="cursor:zoom-in;">
+            {% else %}
+              <span class="handover-thumb">🔎</span>
+            {% endif %}
+            <span style="color:var(--slate);font-weight:700;">↔</span>
+            {% if a.found_image %}
+              <img class="handover-thumb" src="{{ url_for('static', filename=a.found_image) }}" alt="{{ a.found_item_name }}" data-lightbox-src="{{ url_for('static', filename=a.found_image) }}" data-lightbox-title="Found: {{ a.found_item_name }}" style="cursor:zoom-in;">
+            {% else %}
+              <span class="handover-thumb">📦</span>
+            {% endif %}
+          </div>
+          <div>
+            <div class="list-title">{{ a.item_name }} ↔ {{ a.found_item_name }}</div>
+            <div class="list-meta">#LT{{ a.lost_id }} matched with #FT{{ a.found_id }} · {{ a.category }}</div>
+          </div>
+        </div>
+        <form method="POST" action="{{ url_for('admin_force_return') }}">
+          <input type="hidden" name="lost_id" value="{{ a.lost_id }}">
+          <input type="hidden" name="found_id" value="{{ a.found_id }}">
+          <button type="submit" class="btn btn-primary btn-sm">🛡 Verify &amp; Mark Returned</button>
+        </form>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% endblock %}

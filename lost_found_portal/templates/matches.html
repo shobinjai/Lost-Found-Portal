@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "partials/item_card.html" import item_card %}
+{% block title %}Matches — Lost &amp; Found Desk{% endblock %}
+{% block content %}
+
+<div class="section-head">
+  <div>
+    <h1 class="ff-display" style="margin:0;font-size:1.75rem;">Smart item matches</h1>
+    <p class="muted">Compare photos and match signals between your lost tickets and found reports.</p>
+  </div>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('my_items') }}">My Tickets</a>
+</div>
+
+{% if not has_lost_ticket %}
+  <div class="empty-state">
+    <div class="empty-icon">🔒</div>
+    <h3>Matches are reserved for lost-ticket holders</h3>
+    <p>To protect privacy, only users who have reported a lost item can view matching found-item photos and details.</p>
+    <a class="btn btn-accent" style="margin-top:1rem;" href="{{ url_for('report_lost') }}">Report a Lost Item</a>
+  </div>
+{% elif not results %}
+  <div class="empty-state">
+    <div class="empty-icon">🎟️</div>
+    <h3>No open lost tickets</h3>
+    <p>All your lost items are already matched or returned.</p>
+    <a class="btn btn-ghost btn-sm" style="margin-top:1rem;" href="{{ url_for('my_items') }}">View My Tickets</a>
+  </div>
+{% else %}
+  {% for lost_item, candidates in results %}
+    <div class="match-group">
+      <div class="match-source">
+        <div class="match-source-left">
+          {% if lost_item.get('image_path') %}
+            <img
+              class="match-source-thumb"
+              src="{{ url_for('static', filename=lost_item.image_path) }}"
+              alt="{{ lost_item.item_name }}"
+              data-lightbox-src="{{ url_for('static', filename=lost_item.image_path) }}"
+              data-lightbox-title="{{ lost_item.item_name }} (#LT{{ lost_item.lost_id }})"
+              style="cursor:zoom-in;"
+            >
+          {% else %}
+            <div class="match-source-thumb">🔎</div>
+          {% endif %}
+          <div>
+            <div class="ff-mono" style="font-size:.72rem;color:var(--lost);font-weight:700;">YOUR LOST TICKET · #LT{{ lost_item.lost_id }}</div>
+            <h3 class="ff-display" style="margin:.1rem 0 0;font-size:1.18rem;">{{ lost_item.item_name }}</h3>
+            <div style="font-size:.8rem;color:var(--slate);">📍 {{ lost_item.location }} · 📅 {{ lost_item.lost_date.strftime('%d %b %Y') }} · {{ lost_item.category }}</div>
+          </div>
+        </div>
+        <span class="badge">{{ candidates|length }} candidate{{ 's' if candidates|length != 1 else '' }} found</span>
+      </div>
+
+      {% if not candidates %}
+        <div class="empty-state" style="padding:1.75rem 1rem;">
+          <p>No matching found-item reports yet — check back soon or add more keywords to future tickets.</p>
+        </div>
+      {% else %}
+        <div class="grid-2">
+          {% for f in candidates %}
+            <div class="ticket-wrap">
+              {{ item_card(f, 'found') }}
+              {% if f.match_info %}
+                <div class="match-reasons">
+                  <span class="confidence-badge">✦ {{ f.match_info.confidence }}</span>
+                  {% for r in f.match_info.reasons %}
+                    <span class="reason-chip">{{ r }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+              <form method="POST" action="{{ url_for('confirm_match') }}" style="margin-top:.65rem;">
+                <input type="hidden" name="lost_id" value="{{ lost_item.lost_id }}">
+                <input type="hidden" name="found_id" value="{{ f.found_id }}">
+                <button type="submit" class="btn btn-accent btn-block">✓ Confirm This Is My Item</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Lost &amp; Found Desk{% endblock %}</title>
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/logo.jpg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-user-type="{{ session.get('user_type', '') }}">
+
+{% if session.get('user_id') %}
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="brand-badge brand-badge-logo" aria-hidden="true">
+        <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Lost &amp; Found Desk logo">
+      </span>
+      <span>
+        Lost &amp; Found Desk
+        <span class="brand-sub">Community Recovery Hub</span>
+      </span>
+    </a>
+
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+
+    <nav class="nav-tabs" id="nav-tabs">
+      {% if session.get('user_type') == 'admin' %}
+        <a class="nav-tab {{ 'active' if request.endpoint == 'admin_dashboard' }}" href="{{ url_for('admin_dashboard') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Admin Desk
+        </a>
+      {% else %}
+        <a class="nav-tab {{ 'active' if request.endpoint == 'dashboard' }}" href="{{ url_for('dashboard') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          Dashboard
+        </a>
+        <a class="nav-tab {{ 'active' if request.endpoint == 'report_lost' }}" href="{{ url_for('report_lost') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          Report Lost
+        </a>
+        <a class="nav-tab {{ 'active' if request.endpoint == 'report_found' }}" href="{{ url_for('report_found') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Report Found
+        </a>
+        <a class="nav-tab {{ 'active' if request.endpoint == 'my_items' }}" href="{{ url_for('my_items') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+          My Tickets
+        </a>
+        <a class="nav-tab {{ 'active' if request.endpoint == 'matches' }}" href="{{ url_for('matches') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.17-2.83L3 3"/><path d="m15 9 6-6"/></svg>
+          Matches
+        </a>
+      {% endif %}
+    </nav>
+
+    <div class="header-user">
+      {% if session.get('user_type') == 'user' %}
+      <div class="notif-wrap" id="notif-wrap">
+        <button type="button" class="notif-bell" id="notif-bell-btn" aria-label="Match notifications" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="notif-badge {{ 'show' if notif_count > 0 else '' }}" id="notif-badge">{{ notif_count }}</span>
+        </button>
+        <div class="notif-dropdown" id="notif-dropdown">
+          <div class="notif-head">
+            <strong>Match Notifications</strong>
+            <span class="badge" id="notif-head-count">{{ notif_count }}</span>
+          </div>
+          <div class="notif-list" id="notif-list">
+            {% if not notifications %}
+              <div class="notif-empty">No match alerts yet. When a found item matches your keywords, you’ll see it here.</div>
+            {% else %}
+              {% for n in notifications %}
+                <a class="notif-item" href="{{ n.url }}">
+                  {% if n.image_url %}
+                    <img class="notif-thumb" src="{{ n.image_url }}" alt="">
+                  {% else %}
+                    <span class="notif-thumb">✨</span>
+                  {% endif %}
+                  <div class="notif-body">
+                    <div class="notif-title">{{ n.title }}</div>
+                    <div class="notif-sub">{{ n.subtitle }}</div>
+                  </div>
+                </a>
+              {% endfor %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <a class="user-pill user-pill-link" href="{{ url_for('profile') }}" title="View your profile">
+        <span class="user-avatar">{{ (session.get('name') or 'U')[0] }}</span>
+        <span class="user-name">{{ session.get('name') }}</span>
+      </a>
+      {% else %}
+      <div class="user-pill">
+        <span class="user-avatar">{{ (session.get('name') or 'A')[0] }}</span>
+        <span class="user-name">{{ session.get('name') }}</span>
+      </div>
+      {% endif %}
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('logout') }}">Log out</a>
+    </div>
+  </div>
+</header>
+{% endif %}
+
+<main class="container page">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}" role="alert">
+            <div class="flash-content">
+              <span>{{ '✓' if category == 'success' else '!' }}</span>
+              <span>{{ message }}</span>
+            </div>
+            <button type="button" class="flash-close" aria-label="Dismiss">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand-col">
+        <a class="brand" href="{{ url_for('index') }}" style="color:#fff;">
+          <span class="brand-badge brand-badge-logo" aria-hidden="true">
+            <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Lost &amp; Found Desk logo">
+          </span>
+          <span>Lost &amp; Found Desk</span>
+        </a>
+        <p class="footer-desc">
+          A secure campus &amp; community recovery portal built to reunite lost belongings quickly. Attach live photos, match privately by category and keywords, and coordinate safe handovers through post-match chat.
+        </p>
+        <div class="social-links" aria-label="Social links">
+          <a class="social-pill" href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <a class="social-pill" href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X" title="X / Twitter">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>
+          </a>
+          <a class="social-pill" href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+          <a class="social-pill" href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">Platform Features</h3>
+        <ul class="footer-list">
+          <li>📷 Live Camera &amp; Photo Upload</li>
+          <li>🔑 Keyword-Only Private Matching</li>
+          <li>🔔 Instant Match Notifications</li>
+          <li>💬 Post-Match Verified Chat</li>
+          <li>🛡 Admin Handover &amp; User Desk</li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">Quick Navigation</h3>
+        <ul class="footer-list links">
+          {% if session.get('user_type') == 'user' %}
+            <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('report_lost') }}">Report Lost Item</a></li>
+            <li><a href="{{ url_for('report_found') }}">Report Found Item</a></li>
+            <li><a href="{{ url_for('my_items') }}">My Tickets</a></li>
+            <li><a href="{{ url_for('matches') }}">Keyword Matches</a></li>
+            <li><a href="{{ url_for('profile') }}">My Profile</a></li>
+          {% elif session.get('user_type') == 'admin' %}
+            <li><a href="{{ url_for('admin_dashboard') }}">Admin Desk</a></li>
+            <li><a href="{{ url_for('logout') }}">Log out</a></li>
+          {% else %}
+            <li><a href="{{ url_for('login') }}">Log in</a></li>
+            <li><a href="{{ url_for('register') }}">Create Account</a></li>
+          {% endif %}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">Contact Admin</h3>
+        <ul class="footer-list">
+          <li>✉ <a href="mailto:admin@desk.edu" class="footer-inline-link">admin@desk.edu</a></li>
+          <li>📍 Student Union Reception, Ground Floor</li>
+          <li>🕒 Mon – Sat · 9:00 AM – 6:00 PM</li>
+        </ul>
+        <button type="button" class="btn btn-soft-light btn-sm" id="open-contact-admin" style="margin-top:.75rem;">
+          ✉ Message Admin Desk
+        </button>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 Lost &amp; Found Desk · Community Recovery Hub</span>
+      <span>Found items stay private until matched by keywords</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Contact Admin Modal -->
+<div class="lightbox" id="contact-admin-modal" role="dialog" aria-modal="true" aria-label="Contact Administrator">
+  <div class="card modal-card">
+    <div class="modal-head">
+      <div>
+        <h3 class="ff-display" style="margin:0;font-size:1.25rem;">Contact Administrator</h3>
+        <p class="muted" style="font-size:.82rem;">Questions about a ticket, account access, or handover verification?</p>
+      </div>
+      <button type="button" class="flash-close" id="close-contact-admin" aria-label="Close" style="font-size:1.4rem;">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('contact_admin') }}">
+      {% if not session.get('user_id') %}
+      <div class="field">
+        <label for="ca-email">Your email</label>
+        <input id="ca-email" type="email" name="email" required placeholder="you@campus.edu">
+      </div>
+      {% endif %}
+      <div class="field">
+        <label for="ca-subject">Subject</label>
+        <input id="ca-subject" type="text" name="subject" required placeholder="e.g. Verification help, Account inquiry">
+      </div>
+      <div class="field">
+        <label for="ca-message">Message</label>
+        <textarea id="ca-message" name="message" rows="4" required placeholder="Write your message for admin@desk.edu…"></textarea>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-ghost btn-sm" id="cancel-contact-admin">Cancel</button>
+        <button type="submit" class="btn btn-accent btn-sm">Send to Admin</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Live Match Toast Stack -->
+<div class="live-toast-stack" id="live-toast-stack" aria-live="polite"></div>
+
+<!-- Global Image Lightbox -->
+<div class="lightbox" id="image-lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+  <div class="lightbox-inner">
+    <img class="lightbox-img" id="lightbox-img" src="" alt="Item preview">
+    <div class="lightbox-bar">
+      <strong id="lightbox-title" style="color:var(--ink);">Item photo</strong>
+      <button type="button" class="btn btn-ghost btn-sm" id="lightbox-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

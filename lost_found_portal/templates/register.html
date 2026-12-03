@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Register — Lost &amp; Found Desk{% endblock %}
+{% block content %}
+
+<div class="auth-shell">
+  <section class="auth-showcase">
+    <img class="auth-showcase-img" src="{{ url_for('static', filename='images/auth-campus.jpg') }}" alt="Sunlit community lost and found desk">
+    <div class="auth-showcase-scrim"></div>
+    <div class="auth-showcase-content">
+      <span class="live-pill"><span class="live-dot"></span> Smart Photo Matching</span>
+      <h2>Every report helps reunite belongings faster.</h2>
+      <p>Create your free account to report lost or found items with live camera photos, receive instant match alerts, and verify safe handovers.</p>
+      <div class="auth-mini-stats">
+        <div class="auth-mini-stat">
+          <strong>30 sec</strong>
+          <span>To file a report</span>
+        </div>
+        <div class="auth-mini-stat">
+          <strong>Private</strong>
+          <span>Found item privacy</span>
+        </div>
+        <div class="auth-mini-stat">
+          <strong>Live Chat</strong>
+          <span>Built-in handover</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-head">
+      <div class="auth-brand-row">
+        <span class="brand-badge brand-badge-logo" aria-hidden="true">
+          <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Lost &amp; Found Desk logo">
+        </span>
+        <span class="ff-display" style="font-size:1.15rem;font-weight:700;color:var(--ink);">Lost &amp; Found Desk</span>
+      </div>
+      <h1 class="ff-display">Create your account</h1>
+      <p class="muted">Join the Lost &amp; Found Desk in under a minute.</p>
+    </div>
+
+    <div class="card auth-card">
+      <div class="mode-switch">
+        <a class="mode-tab" href="{{ url_for('login') }}">Log in</a>
+        <span class="mode-tab active">Create account</span>
+      </div>
+
+      <form method="POST">
+        <div class="field">
+          <label for="reg-name">Full name</label>
+          <input id="reg-name" type="text" name="name" required placeholder="Jordan Blake" autocomplete="name">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="reg-email">Email address</label>
+            <input id="reg-email" type="email" name="email" required placeholder="you@campus.edu" autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="reg-phone">Mobile number</label>
+            <input id="reg-phone" type="text" name="phone" required placeholder="98765 43210" autocomplete="tel">
+          </div>
+        </div>
+        <div class="field">
+          <label for="reg-address">Campus / Residential address</label>
+          <input id="reg-address" type="text" name="address" required placeholder="Hostel block, department, or street">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="reg-password">Password</label>
+            <div class="input-with-toggle">
+              <input id="reg-password" type="password" name="password" required placeholder="Create password" autocomplete="new-password">
+              <button type="button" class="pw-toggle" aria-label="Show password">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="reg-confirm">Confirm password</label>
+            <div class="input-with-toggle">
+              <input id="reg-confirm" type="password" name="confirm_password" required placeholder="Repeat password" autocomplete="new-password">
+              <button type="button" class="pw-toggle" aria-label="Show password">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-accent btn-block btn-lg">Create account</button>
+      </form>
+    </div>
+  </section>
+</div>
+
+{% endblock %}

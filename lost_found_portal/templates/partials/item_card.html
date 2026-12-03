@@ -1,0 +1,58 @@
+{% macro item_card(item, kind, compact=False) %}
+{% set status_class = {'Lost':'status-open','Found':'status-open','Matched':'status-matched','Returned':'status-returned'} %}
+{% set status_label = {'Lost':'Open','Found':'Open','Matched':'Matched','Returned':'Returned'} %}
+{% set cat_emoji = {
+  'Electronics': '📱',
+  'Bags & Wallets': '🎒',
+  'ID & Documents': '🪪',
+  'Keys': '🔑',
+  'Jewelry': '💍',
+  'Apparels': '🧥',
+  'Books': '📚',
+  'Other': '📦'
+} %}
+{% set item_id = item.lost_id if kind == 'lost' else item.found_id %}
+{% set item_code = ('#LT' if kind == 'lost' else '#FT') ~ item_id %}
+{% set img_path = item.get('image_path') if item is mapping else item.image_path %}
+{% set item_date = item.lost_date if kind == 'lost' else item.found_date %}
+<div class="ticket-card">
+  <div class="ticket-media {{ 'compact' if compact else '' }}">
+    {% if img_path %}
+      <img
+        class="ticket-photo"
+        src="{{ url_for('static', filename=img_path) }}"
+        alt="{{ item.item_name }}"
+        data-lightbox-src="{{ url_for('static', filename=img_path) }}"
+        data-lightbox-title="{{ item.item_name }} ({{ item_code }})"
+      >
+      <span class="ticket-zoom-hint">Click to zoom</span>
+    {% else %}
+      <div class="ticket-art {{ kind }}">
+        <div class="ticket-art-emoji">{{ cat_emoji.get(item.category, '📦') }}</div>
+        <div class="ticket-art-label">{{ item.category }}</div>
+      </div>
+    {% endif %}
+    <div class="ticket-top-badges">
+      <span class="kind-pill {{ kind }}">{{ 'LOST' if kind == 'lost' else 'FOUND' }} · {{ item_code }}</span>
+      <span class="status-pill {{ status_class[item.status] }}">{{ status_label[item.status] }}</span>
+    </div>
+  </div>
+
+  <div class="ticket-body">
+    <h3 class="ticket-title">{{ item.item_name }}</h3>
+    <p class="ticket-desc">{{ item.description }}</p>
+
+    <div class="ticket-foot">
+      <span class="meta-item">📍 {{ item.location }}</span>
+      <span class="meta-item">📅 {{ item_date.strftime('%d %b %Y') if item_date else '' }}</span>
+      <span class="tag">{{ item.category }}</span>
+    </div>
+
+    <div class="ticket-progress" title="Status: {{ item.status }}">
+      <div class="prog-step {{ 'done-open' if item.status in ('Lost', 'Found', 'Matched', 'Returned') else '' }}"></div>
+      <div class="prog-step {{ 'done-matched' if item.status in ('Matched', 'Returned') else '' }}"></div>
+      <div class="prog-step {{ 'done-returned' if item.status == 'Returned' else '' }}"></div>
+    </div>
+  </div>
+</div>
+{% endmacro %}
